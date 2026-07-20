@@ -7,6 +7,8 @@
 #include "Components/BoxComponent.h"
 #include "CubeDMIMod.generated.h"
 
+class UNiagaraSystem;
+
 UCLASS()
 class GAM415_MACK_API ACubeDMIMod : public AActor
 {
@@ -35,6 +37,9 @@ public:
 
 	UPROPERTY()
 	UMaterialInstanceDynamic* dmiMat;
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* colorP;
 
 	UFUNCTION()
 	void OnOverlapBegin(

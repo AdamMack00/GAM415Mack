@@ -8,6 +8,8 @@
 
 class USphereComponent;
 class UProjectileMovementComponent;
+class UNiagaraSystem;
+
 
 UCLASS(config=Game)
 class AGAM415_MackProjectile : public AActor
@@ -41,6 +43,9 @@ class AGAM415_MackProjectile : public AActor
 	// Dynamic material instance used to change projectile color.
 	UPROPERTY()
 	UMaterialInstanceDynamic* dmiMat;
+
+	UPROPERTY(EditAnywhere)
+	UNiagaraSystem* colorP;
 
 
 public:

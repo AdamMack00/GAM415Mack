@@ -6,6 +6,8 @@
 #include "Components/SphereComponent.h"
 #include "Components/DecalComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraFunctionLibrary.h"
+#include "NiagaraComponent.h"
 
 
 
@@ -85,30 +87,53 @@ void AGAM415_MackProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 		// Destroy the projectile after the collision.
 		Destroy();
 	}
-
+	Destroy();
 	// Spawn a decal when the projectile hits another actor.
 	if (OtherActor != nullptr)
 	{
-		// Select a random splatter frame from the decal texture
-		float frameNum = UKismetMathLibrary::RandomFloatInRange(0.f, 3.f);
+		if (colorP)
+		{
+			UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
+				colorP,
+				HitComp,
+				NAME_None,
+				FVector(-20.f, 0.f, 0.f),
+				FRotator(0.f),
+				EAttachLocation::KeepRelativeOffset,
+				true
+			);
 
-		// Spawn a randomly sized decal at the hit location.
-		auto Decal = UGameplayStatics::SpawnDecalAtLocation(
-			GetWorld(),
-			baseMat,
-			FVector(UKismetMathLibrary::RandomFloatInRange(20.f, 40.f)),
-			Hit.Location,
-			Hit.Normal.Rotation(),
-			0.f
-		);
+			particleComp->SetNiagaraVariableLinearColor(
+				FString("RandomColor"),
+				randColor
+			);
 
-		// Create a dynamic material instance for the decal.
-		auto MatInstance = Decal->CreateDynamicMaterialInstance();
+			ballMesh->DestroyComponent();
+			CollisionComp->BodyInstance.SetCollisionProfileName("NoCollision");
+			
+		}
 
-		// Match the decal color to the projectile color.
-		MatInstance->SetVectorParameterValue("Color", randColor);
-		// Apply the randomized splatter frame to the decal.
-		MatInstance->SetScalarParameterValue("Frame", frameNum);
+			// Select a random splatter frame from the decal texture
+			float frameNum = UKismetMathLibrary::RandomFloatInRange(0.f, 3.f);
+
+			// Spawn a randomly sized decal at the hit location.
+			auto Decal = UGameplayStatics::SpawnDecalAtLocation(
+				GetWorld(),
+				baseMat,
+				FVector(UKismetMathLibrary::RandomFloatInRange(20.f, 40.f)),
+				Hit.Location,
+				Hit.Normal.Rotation(),
+				0.f
+			);
+
+			// Create a dynamic material instance for the decal.
+			auto MatInstance = Decal->CreateDynamicMaterialInstance();
+
+			// Match the decal color to the projectile color.
+			MatInstance->SetVectorParameterValue("Color", randColor);
+			// Apply the randomized splatter frame to the decal.
+			MatInstance->SetScalarParameterValue("Frame", frameNum);
+		
+
 	}
-
 }
