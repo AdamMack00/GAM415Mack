@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraComponent.h"
+#include "PerlinProcTerrain.h"
 
 
 
@@ -133,6 +134,13 @@ void AGAM415_MackProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 			MatInstance->SetVectorParameterValue("Color", randColor);
 			// Apply the randomized splatter frame to the decal.
 			MatInstance->SetScalarParameterValue("Frame", frameNum);
+
+			APerlinProcTerrain* procTerrain = Cast<APerlinProcTerrain>(OtherActor);
+
+			if (procTerrain)
+			{
+				procTerrain->AlterMesh(Hit.ImpactPoint);
+			}
 		
 
 	}
