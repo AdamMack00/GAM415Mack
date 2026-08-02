@@ -92,8 +92,10 @@ void AGAM415_MackProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 	// Spawn a decal when the projectile hits another actor.
 	if (OtherActor != nullptr)
 	{
+		// Check that the particle system is valid
 		if (colorP)
 		{
+			// Spawn and attach the particle effect to the hit component
 			UNiagaraComponent* particleComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
 				colorP,
 				HitComp,
@@ -104,12 +106,15 @@ void AGAM415_MackProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 				true
 			);
 
+			// Apply the randomly generated color to the particle effect
 			particleComp->SetNiagaraVariableLinearColor(
 				FString("RandomColor"),
 				randColor
 			);
 
+			// Remove the projectile mesh after impact
 			ballMesh->DestroyComponent();
+			// Disable the projectile's collision after impact
 			CollisionComp->BodyInstance.SetCollisionProfileName("NoCollision");
 			
 		}
@@ -135,10 +140,12 @@ void AGAM415_MackProjectile::OnHit(UPrimitiveComponent* HitComp, AActor* OtherAc
 			// Apply the randomized splatter frame to the decal.
 			MatInstance->SetScalarParameterValue("Frame", frameNum);
 
+			// Check whether the hit actor is the procedural terrain
 			APerlinProcTerrain* procTerrain = Cast<APerlinProcTerrain>(OtherActor);
 
 			if (procTerrain)
 			{
+				// Alter the terrain mesh at the projectile's impact location
 				procTerrain->AlterMesh(Hit.ImpactPoint);
 			}
 		
